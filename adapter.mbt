@@ -4,7 +4,7 @@
 /// `value` deliberately keeps the complete JSON state. Domain adapters decode
 /// only the observable fields they intend to compare.
 pub(all) struct ItfState {
-  index : Int
+  index : Int32
   action : String
   nondet_picks : Json
   value : Json
@@ -17,13 +17,13 @@ pub(all) struct ItfTrace {
 
 ///|
 pub(all) struct ReplaySummary {
-  states_checked : Int
+  states_checked : Int32
 }
 
 ///|
 pub(all) struct ReplaySuiteSummary {
-  traces_checked : Int
-  states_checked : Int
+  traces_checked : Int32
+  states_checked : Int32
 }
 
 ///|
@@ -35,17 +35,19 @@ pub(all) struct TraceConfig {
 ///|
 /// Failures are split by boundary so callers can tell malformed traces,
 /// driver mapping failures, and actual specification drift apart.
+#derive(Eq, Debug)
 pub(all) enum ConnectError {
   TraceDecode(String)
-  DriverRejected(Int, String, String)
-  StateDiverged(Int, String, String, String)
-} derive(Eq, Debug)
+  DriverRejected(Int32, String, String)
+  StateDiverged(Int32, String, String, String)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum SuiteError {
   EmptySuite
-  TraceFailed(Int, ConnectError)
-} derive(Eq, Debug)
+  TraceFailed(Int32, ConnectError)
+}
 
 ///|
 fn[T] trace_decode(message : String) -> Result[T, ConnectError] {
@@ -53,7 +55,7 @@ fn[T] trace_decode(message : String) -> Result[T, ConnectError] {
 }
 
 ///|
-fn decode_index(state : Map[String, Json], fallback : Int) -> Int {
+fn decode_index(state : Map[String, Json], fallback : Int32) -> Int32 {
   match state.get("#meta") {
     Some(Object(meta)) =>
       match meta.get("index") {
@@ -66,7 +68,7 @@ fn decode_index(state : Map[String, Json], fallback : Int) -> Int {
 
 ///|
 pub fn default_trace_config() -> TraceConfig {
-  { state_path: [], nondet_path: [] }
+  { state_path: [], nondet_path: [], }
 }
 
 ///|
@@ -158,12 +160,14 @@ pub fn decode_itf_bigint(value : Json) -> Result[@bigint.BigInt, String] {
       return Err("invalid ITF #bigint \{text}")
     }
   }
-  Ok(@bigint.BigInt::from_string(text))
+  Ok(@string.parse_bigint(text)) catch {
+    _ => Err("invalid ITF #bigint \{text}")
+  }
 }
 
 ///|
 /// Decode an ITF integer only when it fits MoonBit's 32-bit Int domain.
-pub fn decode_itf_int(value : Json) -> Result[Int, String] {
+pub fn decode_itf_int(value : Json) -> Result[Int32, String] {
   let integer = match decode_itf_bigint(value) {
     Ok(integer) => integer
     Err(reason) => return Err(reason)
@@ -179,7 +183,7 @@ pub fn decode_itf_int(value : Json) -> Result[Int, String] {
 ///|
 fn decode_itf_state(
   value : Json,
-  fallback_index : Int,
+  fallback_index : Int32,
   config : TraceConfig,
 ) -> Result[ItfState, ConnectError] {
   guard value is Object(state) else {
@@ -286,7 +290,7 @@ pub fn parse_itf_with_config(
       Err(error) => return Err(error)
     }
   }
-  Ok({ states: decoded })
+  Ok({ states: decoded, })
 }
 
 ///|
@@ -327,7 +331,7 @@ pub fn[D, S : Eq + @debug.Debug] replay(
       )
     }
   }
-  Ok({ states_checked: trace.states.length() })
+  Ok({ states_checked: trace.states.length(), })
 }
 
 ///|
@@ -359,5 +363,5 @@ pub fn[D, S : Eq + @debug.Debug] replay_suite(
       Err(error) => return Err(TraceFailed(trace_index, error))
     }
   }
-  Ok({ traces_checked: traces.length(), states_checked })
+  Ok({ traces_checked: traces.length(), states_checked, })
 }

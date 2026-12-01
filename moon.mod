@@ -15,5 +15,5 @@ description = "MoonBit runtime adapter for generating and replaying Quint MBT tr
 preferred_target = "native"
 
 import {
-  "moonbitlang/async@0.20.3",
+  "moonbitlang/async@0.22.11",
 }

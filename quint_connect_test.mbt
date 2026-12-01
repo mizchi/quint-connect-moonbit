@@ -219,8 +219,8 @@ test "multi-trace replay creates a fresh driver and aggregates coverage" {
     value: Json::object({}),
   }
   let traces : Array[@quint_connect.ItfTrace] = [
-    { states: [step] },
-    { states: [step] },
+    { states: [step], },
+    { states: [step], },
   ]
   let result = @quint_connect.replay_suite(
     traces,

@@ -1,12 +1,12 @@
 ///|
 pub struct CommandDriver {
-  commands_seen : Int
+  commands_seen : Int32
   reject_reset : Bool
 }
 
 ///|
 fn new_command_driver(reject_reset : Bool) -> CommandDriver {
-  { commands_seen: 0, reject_reset }
+  { commands_seen: 0, reject_reset, }
 }
 
 ///|
@@ -16,10 +16,10 @@ fn CommandDriver::apply(
   _picks : Json,
 ) -> Result[CommandDriver, String] {
   match action {
-    "init" => Ok({ ..self, commands_seen: 0 })
-    "ping" => Ok({ ..self, commands_seen: self.commands_seen + 1 })
+    "init" => Ok({ ..self, commands_seen: 0, })
+    "ping" => Ok({ ..self, commands_seen: self.commands_seen + 1, })
     "reset" if self.reject_reset => Err("reset mapping is disabled")
-    "reset" => Ok({ ..self, commands_seen: 0 })
+    "reset" => Ok({ ..self, commands_seen: 0, })
     _ => Err("unknown CommandSink action \{action}")
   }
 }
@@ -27,7 +27,7 @@ fn CommandDriver::apply(
 ///|
 pub fn replay_command_suite(
   traces : Array[@quint_connect.ItfTrace],
-  reject_reset? : Bool = false,
+  reject_reset~ : Bool = false,
 ) -> Result[@quint_connect.ReplaySuiteSummary, @quint_connect.SuiteError] {
   if traces.is_empty() {
     return Err(EmptySuite)
@@ -44,5 +44,5 @@ pub fn replay_command_suite(
       Err(error) => return Err(TraceFailed(trace_index, error))
     }
   }
-  Ok({ traces_checked: traces.length(), states_checked })
+  Ok({ traces_checked: traces.length(), states_checked, })
 }

@@ -2,7 +2,6 @@ import {
   "mizchi/quint_connect",
   "mizchi/quint_connect/examples/bank_account",
   "mizchi/quint_connect/runner",
-  "moonbitlang/async",
   "moonbitlang/core/debug",
   "moonbitlang/core/env",
 }

@@ -1,16 +1,16 @@
 ///|
 pub struct BankDriver {
-  balance : Int
+  balance : Int32
   broken_withdraw : Bool
 }
 
 ///|
-pub fn new_bank_driver(broken_withdraw? : Bool = false) -> BankDriver {
-  { balance: 0, broken_withdraw }
+pub fn new_bank_driver(broken_withdraw~ : Bool = false) -> BankDriver {
+  { balance: 0, broken_withdraw, }
 }
 
 ///|
-fn decode_amount(picks : Json) -> Result[Int, String] {
+fn decode_amount(picks : Json) -> Result[Int32, String] {
   match @quint_connect.required_nondet(picks, "amount") {
     Ok(value) => {
       let amount = match @quint_connect.decode_itf_int(value) {
@@ -34,13 +34,13 @@ fn BankDriver::apply(
   picks : Json,
 ) -> Result[BankDriver, String] {
   match action {
-    "init" => Ok({ ..self, balance: 4 })
+    "init" => Ok({ ..self, balance: 4, })
     "deposit" => {
       let amount = match decode_amount(picks) {
         Ok(amount) => amount
         Err(reason) => return Err(reason)
       }
-      Ok({ ..self, balance: self.balance + amount })
+      Ok({ ..self, balance: self.balance + amount, })
     }
     "withdraw" => {
       let amount = match decode_amount(picks) {
@@ -51,7 +51,7 @@ fn BankDriver::apply(
         Err("withdraw requires sufficient funds")
       } else {
         let debit = if self.broken_withdraw { amount * 2 } else { amount }
-        Ok({ ..self, balance: self.balance - debit })
+        Ok({ ..self, balance: self.balance - debit, })
       }
     }
     _ => Err("unknown BankAccount action \{action}")
@@ -59,7 +59,7 @@ fn BankDriver::apply(
 }
 
 ///|
-fn decode_balance(value : Json) -> Result[Int, String] {
+fn decode_balance(value : Json) -> Result[Int32, String] {
   guard value is Object(fields) else {
     return Err("BankAccount state must be an object")
   }
@@ -72,7 +72,7 @@ fn decode_balance(value : Json) -> Result[Int, String] {
 ///|
 pub fn replay_bank_suite(
   traces : Array[@quint_connect.ItfTrace],
-  broken_withdraw? : Bool = false,
+  broken_withdraw~ : Bool = false,
 ) -> Result[@quint_connect.ReplaySuiteSummary, @quint_connect.SuiteError] {
   @quint_connect.replay_suite(
     traces,

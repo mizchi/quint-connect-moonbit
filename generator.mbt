@@ -1,5 +1,5 @@
 ///|
-const DEFAULT_TRACES : Int = 100
+const DEFAULT_TRACES : Int32 = 100
 
 ///|
 pub(all) struct RunConfig {
@@ -7,8 +7,8 @@ pub(all) struct RunConfig {
   main : String?
   init : String?
   step : String?
-  max_samples : Int?
-  max_steps : Int?
+  max_samples : Int32?
+  max_steps : Int32?
   backend : String?
   seed : String
 }
@@ -18,7 +18,7 @@ pub(all) struct TestConfig {
   spec : String
   main : String?
   test_name : String
-  max_samples : Int?
+  max_samples : Int32?
   backend : String?
   seed : String
 }
@@ -27,8 +27,8 @@ pub(all) struct TestConfig {
 fn validate_common(
   spec : String,
   seed : String,
-  max_samples : Int?,
-) -> Result[Int, String] {
+  max_samples : Int32?,
+) -> Result[Int32, String] {
   if spec.is_empty() {
     return Err("spec path must not be empty")
   }
