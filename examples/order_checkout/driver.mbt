@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum OrderState {
   Cart
   PaymentPending
@@ -6,37 +7,38 @@ pub(all) enum OrderState {
   Shipped
   Refunded
   Cancelled
-} derive(Eq, Debug)
+}
 
 ///|
 /// Observable state shared by the Quint model and MoonBit implementation.
 /// The two-item set is encoded as a bit mask to make order irrelevant.
+#derive(Eq, Debug)
 pub(all) struct OrderSnapshot {
   state : OrderState
-  cart_mask : Int
+  cart_mask : Int32
   refunded : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 pub struct OrderDriver {
   state : OrderState
-  cart_mask : Int
+  cart_mask : Int32
   refunded : Bool
   broken_cancel : Bool
 }
 
 ///|
-pub fn new_order_driver(broken_cancel? : Bool = false) -> OrderDriver {
-  { state: Cart, cart_mask: 0, refunded: false, broken_cancel }
+pub fn new_order_driver(broken_cancel~ : Bool = false) -> OrderDriver {
+  { state: Cart, cart_mask: 0, refunded: false, broken_cancel, }
 }
 
 ///|
 fn OrderDriver::snapshot(self : OrderDriver) -> OrderSnapshot {
-  { state: self.state, cart_mask: self.cart_mask, refunded: self.refunded }
+  { state: self.state, cart_mask: self.cart_mask, refunded: self.refunded, }
 }
 
 ///|
-fn item_bit(candidate : String) -> Result[Int, String] {
+fn item_bit(candidate : String) -> Result[Int32, String] {
   match candidate {
     "i1" => Ok(1)
     "i2" => Ok(2)
@@ -76,7 +78,7 @@ fn OrderDriver::apply(
 ) -> Result[OrderDriver, String] {
   match action {
     "init" | "Init" =>
-      Ok({ ..self, state: Cart, cart_mask: 0, refunded: false })
+      Ok({ ..self, state: Cart, cart_mask: 0, refunded: false, })
     "addItem" => {
       match require_state(self.state, Cart, action) {
         Err(reason) => return Err(reason)
@@ -93,7 +95,7 @@ fn OrderDriver::apply(
       if (self.cart_mask & bit) != 0 {
         Err("addItem requires an item not already in the cart")
       } else {
-        Ok({ ..self, cart_mask: self.cart_mask | bit })
+        Ok({ ..self, cart_mask: self.cart_mask | bit, })
       }
     }
     "checkout" => {
@@ -104,32 +106,32 @@ fn OrderDriver::apply(
       if self.cart_mask == 0 {
         Err("checkout requires a non-empty cart")
       } else {
-        Ok({ ..self, state: PaymentPending })
+        Ok({ ..self, state: PaymentPending, })
       }
     }
     "paymentSucceeded" =>
       match require_state(self.state, PaymentPending, action) {
         Err(reason) => return Err(reason)
-        Ok(_) => Ok({ ..self, state: Paid })
+        Ok(_) => Ok({ ..self, state: Paid, })
       }
     "paymentFailed" =>
       match require_state(self.state, PaymentPending, action) {
         Err(reason) => return Err(reason)
-        Ok(_) => Ok({ ..self, state: Cart })
+        Ok(_) => Ok({ ..self, state: Cart, })
       }
     "paymentTimeout" =>
       match require_state(self.state, PaymentPending, action) {
         Err(reason) => return Err(reason)
-        Ok(_) => Ok({ ..self, state: Cancelled })
+        Ok(_) => Ok({ ..self, state: Cancelled, })
       }
     "ship" =>
       match require_state(self.state, Paid, action) {
         Err(reason) => return Err(reason)
-        Ok(_) => Ok({ ..self, state: Shipped })
+        Ok(_) => Ok({ ..self, state: Shipped, })
       }
     "refund" =>
       if self.state == Paid || self.state == Shipped {
-        Ok({ ..self, state: Refunded, refunded: true })
+        Ok({ ..self, state: Refunded, refunded: true, })
       } else {
         Err(
           "refund requires Paid or Shipped, got \{@debug.to_string(self.state)}",
@@ -141,9 +143,9 @@ fn OrderDriver::apply(
         Ok(_) => ()
       }
       if self.broken_cancel {
-        Ok({ ..self, state: Refunded, refunded: true })
+        Ok({ ..self, state: Refunded, refunded: true, })
       } else {
-        Ok({ ..self, state: Cancelled })
+        Ok({ ..self, state: Cancelled, })
       }
     }
     _ => Err("unknown Quint action \{action}")
@@ -168,7 +170,7 @@ fn decode_order_state(value : Json) -> Result[OrderState, String] {
 }
 
 ///|
-fn decode_cart(value : Json) -> Result[Int, String] {
+fn decode_cart(value : Json) -> Result[Int32, String] {
   guard value is Object(encoded_set) else {
     return Err("cart must be an ITF set object")
   }
@@ -215,7 +217,7 @@ fn decode_order_snapshot(value : Json) -> Result[OrderSnapshot, String] {
     Some(false) => false
     _ => return Err("ITF state is missing boolean refunded")
   }
-  Ok({ state, cart_mask, refunded })
+  Ok({ state, cart_mask, refunded, })
 }
 
 ///|
@@ -235,7 +237,7 @@ pub fn replay_order(
 ///|
 pub fn replay_order_suite(
   traces : Array[@quint_connect.ItfTrace],
-  broken_cancel? : Bool = false,
+  broken_cancel~ : Bool = false,
 ) -> Result[@quint_connect.ReplaySuiteSummary, @quint_connect.SuiteError] {
   @quint_connect.replay_suite(
     traces,

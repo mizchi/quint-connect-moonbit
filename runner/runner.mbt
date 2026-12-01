@@ -55,13 +55,13 @@ async fn generate(
         )
     }
   }
-  Ok({ seed, temp_dir, files, traces })
+  Ok({ seed, temp_dir, files, traces, })
 }
 
 ///|
 pub async fn generate_run(
   config : @quint_connect.RunConfig,
-  trace_config? : @quint_connect.TraceConfig = @quint_connect.default_trace_config(),
+  trace_config~ : @quint_connect.TraceConfig = @quint_connect.default_trace_config(),
 ) -> Result[TraceBatch, String] {
   let temp_dir = @fs.tmpdir(prefix="/quint-connect-moonbit")
   let out_pattern = "\{temp_dir}/run_{seq}.itf.json"
@@ -75,7 +75,7 @@ pub async fn generate_run(
 ///|
 pub async fn generate_test(
   config : @quint_connect.TestConfig,
-  trace_config? : @quint_connect.TraceConfig = @quint_connect.default_trace_config(),
+  trace_config~ : @quint_connect.TraceConfig = @quint_connect.default_trace_config(),
 ) -> Result[TraceBatch, String] {
   let temp_dir = @fs.tmpdir(prefix="/quint-connect-moonbit")
   let out_pattern = "\{temp_dir}/test_{seq}.itf.json"

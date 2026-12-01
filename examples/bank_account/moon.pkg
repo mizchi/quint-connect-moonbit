@@ -1,5 +1,3 @@
 import {
   "mizchi/quint_connect",
-  "moonbitlang/core/debug",
-  "moonbitlang/core/json",
 }

@@ -34,7 +34,7 @@ fn has_flag(args : ArrayView[String], name : String) -> Bool {
 }
 
 ///|
-fn parse_positive(value : String?, name : String) -> Result[Int?, String] {
+fn parse_positive(value : String?, name : String) -> Result[Int32?, String] {
   match value {
     None => Ok(None)
     Some(value) => {
@@ -95,7 +95,7 @@ fn validate_options(
 
 ///|
 fn generated_seed() -> String {
-  let value = @random.Rand::new().uint()
+  let value = @random.Rand::Rand().uint()
   "0x\{value.to_string(radix=16)}"
 }
 
